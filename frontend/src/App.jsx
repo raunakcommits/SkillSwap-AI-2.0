@@ -1,22 +1,15 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Search from "./pages/Search";
-
-import Navbar from "./components/Navbar";
-
+import Home from "./pages/Home";
 
 function App() {
-
   return (
     <BrowserRouter>
-
-      <Navbar />
-
       <Routes>
 
         <Route path="/" element={<Home />} />
@@ -32,10 +25,8 @@ function App() {
         <Route path="/search" element={<Search />} />
 
       </Routes>
-
     </BrowserRouter>
   );
 }
-
 
 export default App;

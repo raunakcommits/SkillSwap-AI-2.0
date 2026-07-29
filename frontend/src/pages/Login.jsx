@@ -1,40 +1,71 @@
-function Login(){
+import { useState } from "react";
+import api from "../services/api";
+import { useNavigate } from "react-router-dom";
 
-    return(
+function Login() {
 
-        <div>
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
-            <h1>
-                Login
-            </h1>
+    const handleLogin = async (e) => {
+        e.preventDefault();
 
+        try {
 
-            <input 
-                placeholder="Email"
-            />
+            const res = await api.post("/auth/login", {
+                email,
+                password
+            });
 
+            localStorage.setItem("token", res.data.token);
 
-            <br/>
+            localStorage.setItem("token", res.data.token);
+            localStorage.setItem("user", JSON.stringify(res.data.user));
 
+            navigate("/dashboard");
 
-            <input 
-                placeholder="Password"
-                type="password"
-            />
+            console.log(res.data);
 
+        } catch (err) {
 
-            <br/>
+            alert(err.response?.data?.message || "Login Failed");
 
+        }
+    };
 
-            <button>
-                Login
-            </button>
+    return (
+        <div style={{ padding: "40px" }}>
+
+            <h1>Login</h1>
+
+            <form onSubmit={handleLogin}>
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                />
+
+                <br /><br />
+
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <br /><br />
+
+                <button type="submit">
+                    Login
+                </button>
+
+            </form>
 
         </div>
-
-    )
-
+    );
 }
-
 
 export default Login;
