@@ -1,33 +1,117 @@
+import { useEffect, useState } from "react";
+import api from "../services/api";
+
 function Dashboard() {
 
     const user = JSON.parse(localStorage.getItem("user"));
 
-    return (
-        <div style={{ padding: "40px" }}>
-            <h1>Welcome, {user?.name} 👋</h1>
+    const [skills, setSkills] = useState([]);
+    const [userSkills, setUserSkills] = useState([]);
 
-            <p>Email: {user?.email}</p>
+    const [skillId, setSkillId] = useState("");
+    const [type, setType] = useState("TEACH");
+
+    useEffect(() => {
+        loadSkills();
+        loadUserSkills();
+    }, []);
+
+    const loadSkills = async () => {
+        const res = await api.get("/skills");
+        setSkills(res.data);
+    };
+
+    const loadUserSkills = async () => {
+        const res = await api.get(`/skills/user/${user.id}`);
+        setUserSkills(res.data);
+    };
+
+    const addSkill = async () => {
+
+        if (!skillId) {
+            alert("Select a skill");
+            return;
+        }
+
+        await api.post("/skills/add", {
+            userId: user.id,
+            skillId,
+            type
+        });
+
+        alert("Skill Added!");
+
+        loadUserSkills();
+
+    };
+
+    return (
+
+        <div style={{ padding: 40 }}>
+
+            <h1>Welcome {user.name} 👋</h1>
 
             <hr />
 
-            <h2>SkillSwap AI</h2>
+            <h2>Add Skill</h2>
 
-            <button>Add Skills</button>
+            <select
+                value={skillId}
+                onChange={(e) => setSkillId(e.target.value)}
+            >
+
+                <option value="">Select Skill</option>
+
+                {skills.map(skill => (
+
+                    <option
+                        key={skill.id}
+                        value={skill.id}
+                    >
+                        {skill.name}
+                    </option>
+
+                ))}
+
+            </select>
 
             <br /><br />
 
-            <button>Search Users</button>
+            <select
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+            >
+
+                <option value="TEACH">Teach</option>
+
+                <option value="LEARN">Learn</option>
+
+            </select>
 
             <br /><br />
 
-            <button>Profile</button>
+            <button onClick={addSkill}>
+                Add Skill
+            </button>
 
-            <br /><br />
+            <hr />
 
-            <button>Logout</button>
+            <h2>My Skills</h2>
+
+            {userSkills.map((skill, index) => (
+
+                <div key={index}>
+
+                    {skill.name} ({skill.type})
+
+                </div>
+
+            ))}
 
         </div>
+
     );
+
 }
 
 export default Dashboard;
